@@ -1,21 +1,20 @@
-// api/suggest.js
-
 export default async function handler(req, res) {
-    const { q } = req.query;
+    // Set CORS headers
+    res.setHeader("Access-Control-Allow-Origin", "*"); // Allow all origins
+    res.setHeader("Access-Control-Allow-Methods", "GET,OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
-    if (!q) {
-        return res.status(400).json({ error: "Missing query param 'q'" });
+    // Handle preflight OPTIONS request
+    if (req.method === "OPTIONS") {
+        return res.status(200).end();
     }
 
-    const url = `https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=${encodeURIComponent(q)}`;
+    const query = req.query.q;
 
-    try {
-        const response = await fetch(url);
-        const data = await response.json();
+    const response = await fetch(
+        `https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=${encodeURIComponent(query)}`
+    );
+    const data = await response.json();
 
-        res.setHeader("Access-Control-Allow-Origin", "*");
-        res.status(200).json(data);
-    } catch (error) {
-        res.status(500).json({ error: "Failed to fetch suggestions" });
-    }
+    res.status(200).json(data);
 }
